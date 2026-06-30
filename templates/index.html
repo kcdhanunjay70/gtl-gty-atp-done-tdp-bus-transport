@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GATES APSRTC Bus Stop Request Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="hero">
+    <nav>
+      <div class="brand">
+        <span class="brand-mark">GT</span>
+        <div>
+          <strong>GATES Institute of Technology</strong>
+          <small>APSRTC Bus Stop Request Project</small>
+        </div>
+      </div>
+      <a class="nav-action" href="#requestForm">Request Bus Stop</a>
+    </nav>
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">Guntakal - Gooty - Anantapur - Tadipatri corridor</p>
+        <h1>One clean portal to request, review and track APSRTC bus stop support for GATES students.</h1>
+        <p class="lead">Students, staff and transport coordinators can submit route needs, peak timings, stop direction and priority. The dashboard keeps every request visible for follow-up.</p>
+        <div class="hero-actions">
+          <a href="#requestForm">Submit Request</a>
+          <a class="secondary" href="#dashboard">View Dashboard</a>
+        </div>
+      </div>
+      <div class="route-card">
+        <span>Primary Stop</span>
+        <strong>GATES Institute of Technology Main Gate</strong>
+        <p>Requested halt point for safer boarding and drop-off on the GTL - GTY - ATP route.</p>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <section class="content-grid">
+      <form class="panel request-panel" id="requestForm">
+        <div class="section-head">
+          <span>New Request</span>
+          <h2>APSRTC Bus Stop Request</h2>
+        </div>
+        <div class="form-grid">
+          <label>Student / Staff Name<input name="studentName" required placeholder="Enter full name"></label>
+          <label>Role<select name="role"><option>Student</option><option>Staff</option><option>Parent</option><option>College Admin</option></select></label>
+          <label>Phone Number<input name="phone" required maxlength="10" placeholder="10 digit mobile"></label>
+          <label>Route Needed<input name="route" required placeholder="Guntakal - GATES - Gooty"></label>
+          <label>Requested Bus Stop<input name="busStop" required value="GATES Institute of Technology Main Gate"></label>
+          <label>Direction<select name="direction"><option>Both directions</option><option>Guntakal to GATES</option><option>Gooty to GATES</option><option>Anantapur to GATES</option><option>Tadipatri to GATES</option></select></label>
+          <label>Preferred Timing<input name="timing" required placeholder="07:30 AM / 04:40 PM"></label>
+          <label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label>
+        </div>
+        <label>Reason<textarea name="reason" required rows="4" placeholder="Explain student count, safety issue, timing need, or route gap"></textarea></label>
+        <button type="submit">Submit Bus Stop Request</button>
+        <p class="form-message" id="formMessage"></p>
+      </form>
+
+      <section class="panel">
+        <div class="section-head">
+          <span>Corridor Routes</span>
+          <h2>APSRTC Route Snapshot</h2>
+        </div>
+        <div class="route-list" id="routeList"></div>
+      </section>
+    </section>
+
+    <section class="panel dashboard" id="dashboard">
+      <div class="section-head row">
+        <div>
+          <span>Live Tracking</span>
+          <h2>Bus Stop Requests Dashboard</h2>
+        </div>
+        <input id="searchInput" type="search" placeholder="Search route, stop, status, priority">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Route / Stop</th>
+              <th>Timing</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="requestRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

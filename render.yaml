@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: gates-apsrtc-bus-stop-request
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: gates_bus_transport
