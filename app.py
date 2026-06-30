@@ -44,6 +44,201 @@ DEFAULT_ROUTES = [
     },
 ]
 
+DEFAULT_BUS_SERVICES = [
+    {
+        "serviceNo": "PV-101",
+        "serviceType": "Palle Velugu",
+        "route": "Guntakal - GATES - Gooty",
+        "origin": "Guntakal Bus Stand",
+        "destination": "Gooty Bus Stand",
+        "departure": "06:20",
+        "gatesTime": "06:55",
+        "arrival": "07:35",
+        "frequency": "Daily",
+        "fare": 35,
+        "platform": "GTL Platform 3",
+        "stops": ["Guntakal", "Kasapuram", "GATES Institute", "Gooty"],
+        "facilities": ["Ordinary seating", "Student pass accepted", "More village stops"],
+        "notes": "Best low-cost morning option for first hour classes.",
+    },
+    {
+        "serviceNo": "PV-114",
+        "serviceType": "Palle Velugu",
+        "route": "Gooty - GATES - Guntakal",
+        "origin": "Gooty Bus Stand",
+        "destination": "Guntakal Bus Stand",
+        "departure": "07:10",
+        "gatesTime": "07:45",
+        "arrival": "08:20",
+        "frequency": "Daily",
+        "fare": 35,
+        "platform": "GTY Platform 2",
+        "stops": ["Gooty", "Dhone Road Junction", "GATES Institute", "Kasapuram", "Guntakal"],
+        "facilities": ["Ordinary seating", "Student pass accepted", "Stops near college gate"],
+        "notes": "Useful for students coming from Gooty side.",
+    },
+    {
+        "serviceNo": "PV-132",
+        "serviceType": "Palle Velugu",
+        "route": "Anantapur - Gooty - GATES - Guntakal",
+        "origin": "Anantapur RTC Bus Stand",
+        "destination": "Guntakal Bus Stand",
+        "departure": "05:50",
+        "gatesTime": "08:05",
+        "arrival": "08:45",
+        "frequency": "Daily",
+        "fare": 95,
+        "platform": "ATP Platform 6",
+        "stops": ["Anantapur", "Pamidi", "Gooty", "GATES Institute", "Guntakal"],
+        "facilities": ["Ordinary seating", "Student pass accepted", "Multiple local stops"],
+        "notes": "Morning budget service from Anantapur corridor.",
+    },
+    {
+        "serviceNo": "EXP-205",
+        "serviceType": "Express",
+        "route": "Guntakal - Gooty - Anantapur",
+        "origin": "Guntakal Bus Stand",
+        "destination": "Anantapur RTC Bus Stand",
+        "departure": "07:25",
+        "gatesTime": "07:58",
+        "arrival": "09:20",
+        "frequency": "Daily",
+        "fare": 115,
+        "platform": "GTL Platform 1",
+        "stops": ["Guntakal", "GATES Institute Request Stop", "Gooty", "Pamidi", "Anantapur"],
+        "facilities": ["Limited stops", "Faster trip", "Standard seating"],
+        "notes": "Preferred for staff and students needing faster ATP connectivity.",
+    },
+    {
+        "serviceNo": "EXP-218",
+        "serviceType": "Express",
+        "route": "Anantapur - Gooty - GATES - Guntakal",
+        "origin": "Anantapur RTC Bus Stand",
+        "destination": "Guntakal Bus Stand",
+        "departure": "15:25",
+        "gatesTime": "16:50",
+        "arrival": "17:30",
+        "frequency": "Daily",
+        "fare": 115,
+        "platform": "ATP Platform 4",
+        "stops": ["Anantapur", "Pamidi", "Gooty", "GATES Institute Request Stop", "Guntakal"],
+        "facilities": ["Limited stops", "Evening return", "Standard seating"],
+        "notes": "Useful return service after lab hours.",
+    },
+    {
+        "serviceNo": "DLX-302",
+        "serviceType": "Deluxe",
+        "route": "Dhone - GATES - Tadipatri",
+        "origin": "Dhone Bus Stand",
+        "destination": "Tadipatri Bus Stand",
+        "departure": "06:45",
+        "gatesTime": "08:10",
+        "arrival": "10:05",
+        "frequency": "Mon-Sat",
+        "fare": 145,
+        "platform": "DNE Platform 2",
+        "stops": ["Dhone", "Gooty", "GATES Institute Request Stop", "Yadiki", "Tadipatri"],
+        "facilities": ["Cushioned seating", "Limited stops", "Better comfort"],
+        "notes": "Deluxe corridor option for longer travel students.",
+    },
+    {
+        "serviceNo": "DLX-315",
+        "serviceType": "Deluxe",
+        "route": "Tadipatri - GATES - Gooty - Guntakal",
+        "origin": "Tadipatri Bus Stand",
+        "destination": "Guntakal Bus Stand",
+        "departure": "14:40",
+        "gatesTime": "16:25",
+        "arrival": "17:05",
+        "frequency": "Mon-Sat",
+        "fare": 145,
+        "platform": "TDP Platform 1",
+        "stops": ["Tadipatri", "Yadiki", "GATES Institute Request Stop", "Gooty", "Guntakal"],
+        "facilities": ["Cushioned seating", "Limited stops", "Evening return"],
+        "notes": "After-college return service for Tadipatri route.",
+    },
+    {
+        "serviceNo": "SL-401",
+        "serviceType": "Super Luxury",
+        "route": "Guntakal - GATES - Anantapur",
+        "origin": "Guntakal Bus Stand",
+        "destination": "Anantapur RTC Bus Stand",
+        "departure": "08:40",
+        "gatesTime": "09:08",
+        "arrival": "10:25",
+        "frequency": "Daily",
+        "fare": 165,
+        "platform": "GTL Platform 5",
+        "stops": ["Guntakal", "GATES Institute Request Stop", "Gooty", "Anantapur"],
+        "facilities": ["Pushback seats", "Limited stops", "Comfort travel"],
+        "notes": "Comfort option for visitors, staff and late college arrivals.",
+    },
+    {
+        "serviceNo": "SL-417",
+        "serviceType": "Super Luxury",
+        "route": "Anantapur - GATES - Guntakal",
+        "origin": "Anantapur RTC Bus Stand",
+        "destination": "Guntakal Bus Stand",
+        "departure": "17:10",
+        "gatesTime": "18:32",
+        "arrival": "19:05",
+        "frequency": "Daily",
+        "fare": 165,
+        "platform": "ATP Platform 3",
+        "stops": ["Anantapur", "Gooty", "GATES Institute Request Stop", "Guntakal"],
+        "facilities": ["Pushback seats", "Limited stops", "Evening comfort service"],
+        "notes": "Comfort return option after exams and events.",
+    },
+    {
+        "serviceNo": "PV-151",
+        "serviceType": "Palle Velugu",
+        "route": "Guntakal - GATES - Tadipatri",
+        "origin": "Guntakal Bus Stand",
+        "destination": "Tadipatri Bus Stand",
+        "departure": "12:15",
+        "gatesTime": "12:48",
+        "arrival": "15:05",
+        "frequency": "Daily",
+        "fare": 105,
+        "platform": "GTL Platform 4",
+        "stops": ["Guntakal", "GATES Institute", "Gooty", "Yadiki", "Tadipatri"],
+        "facilities": ["Ordinary seating", "Village stops", "Budget fare"],
+        "notes": "Mid-day Palle Velugu route for local connectivity.",
+    },
+    {
+        "serviceNo": "DLX-328",
+        "serviceType": "Deluxe",
+        "route": "Guntakal - GATES - Anantapur",
+        "origin": "Guntakal Bus Stand",
+        "destination": "Anantapur RTC Bus Stand",
+        "departure": "16:35",
+        "gatesTime": "17:05",
+        "arrival": "18:25",
+        "frequency": "Daily",
+        "fare": 145,
+        "platform": "GTL Platform 2",
+        "stops": ["Guntakal", "GATES Institute Request Stop", "Gooty", "Pamidi", "Anantapur"],
+        "facilities": ["Cushioned seating", "Limited stops", "Evening trip"],
+        "notes": "Evening Deluxe option for ATP side return.",
+    },
+    {
+        "serviceNo": "EXP-240",
+        "serviceType": "Express",
+        "route": "Gooty - GATES - Tadipatri",
+        "origin": "Gooty Bus Stand",
+        "destination": "Tadipatri Bus Stand",
+        "departure": "09:30",
+        "gatesTime": "09:55",
+        "arrival": "11:40",
+        "frequency": "Daily",
+        "fare": 95,
+        "platform": "GTY Platform 1",
+        "stops": ["Gooty", "GATES Institute Request Stop", "Yadiki", "Tadipatri"],
+        "facilities": ["Limited stops", "Standard seating", "Fast route"],
+        "notes": "Gooty to Tadipatri express via requested college stop.",
+    },
+]
+
 DEFAULT_REQUESTS = [
     {
         "studentName": "GATES Transport Cell",
@@ -118,10 +313,17 @@ class TransportStore:
     def requests(self):
         return self.db["bus_stop_requests"] if self.db is not None else None
 
+    @property
+    def services(self):
+        return self.db["bus_services"] if self.db is not None else None
+
     def ensure_seed_data(self):
         if self.routes.count_documents({}) == 0:
             now = utc_now()
             self.routes.insert_many([{**route, "createdAt": now, "updatedAt": now} for route in DEFAULT_ROUTES])
+        if self.services.count_documents({}) == 0:
+            now = utc_now()
+            self.services.insert_many([{**service, "createdAt": now, "updatedAt": now} for service in DEFAULT_BUS_SERVICES])
         if self.requests.count_documents({}) == 0:
             now = utc_now()
             self.requests.insert_many([{**entry, "createdAt": now, "updatedAt": now} for entry in DEFAULT_REQUESTS])
@@ -129,12 +331,26 @@ class TransportStore:
     def ensure_memory_seed_data(self):
         now = utc_now()
         self.memory_routes = [{**route, "id": str(uuid4()), "createdAt": now, "updatedAt": now} for route in DEFAULT_ROUTES]
+        self.memory_services = [{**service, "id": str(uuid4()), "createdAt": now, "updatedAt": now} for service in DEFAULT_BUS_SERVICES]
         self.memory_requests = [{**entry, "id": str(uuid4()), "createdAt": now, "updatedAt": now} for entry in DEFAULT_REQUESTS]
 
     def list_routes(self):
         if self.mode == "mongodb":
             return [serialize_document(item) for item in self.routes.find({}).sort("code", 1)]
         return [serialize_document(item) for item in sorted(self.memory_routes, key=lambda item: item["code"])]
+
+    def list_services(self):
+        if self.mode == "mongodb":
+            return [serialize_document(item) for item in self.services.find({}).sort([("route", 1), ("departure", 1)])]
+        return [serialize_document(item) for item in sorted(self.memory_services, key=lambda item: (item["route"], item["departure"]))]
+
+    def service_summary(self):
+        services = self.list_services()
+        counts = {}
+        for service in services:
+            service_type = service.get("serviceType") or "Other"
+            counts[service_type] = counts.get(service_type, 0) + 1
+        return counts
 
     def list_requests(self):
         if self.mode == "mongodb":
@@ -204,6 +420,8 @@ class TransportStore:
             "underReview": review,
             "highPriority": high,
             "routeCount": len(self.list_routes()),
+            "serviceCount": len(self.list_services()),
+            "serviceTypes": self.service_summary(),
             "mode": self.mode,
             "databaseReady": self.mode == "mongodb",
             "databaseError": self.error,
@@ -249,6 +467,10 @@ def create_app():
     @app.get("/api/routes")
     def routes():
         return jsonify({"success": True, "routes": store.list_routes()})
+
+    @app.get("/api/services")
+    def services():
+        return jsonify({"success": True, "services": store.list_services(), "serviceTypes": store.service_summary()})
 
     @app.get("/api/requests")
     def requests_list():

@@ -4,7 +4,10 @@ Flask + MongoDB web app for APSRTC bus stop requests around GATES Institute of T
 
 ## Features
 
-- Responsive frontend with request form, route snapshot, stats and searchable dashboard.
+- Responsive frontend with route-wise APSRTC bus timings.
+- Palle Velugu, Express, Deluxe and Super Luxury service details.
+- GATES Institute request-stop time, departure, arrival, fare, platform, stops and facilities.
+- Request form, route snapshot, stats and searchable dashboard.
 - Flask REST API for routes, requests, request creation and status updates.
 - MongoDB persistence using `MONGO_URI`.
 - In-memory demo fallback when MongoDB is not configured, so the app still runs locally.
@@ -32,6 +35,7 @@ Open `http://localhost:5000`.
 - `GET /api/health`
 - `GET /api/stats`
 - `GET /api/routes`
+- `GET /api/services`
 - `GET /api/requests`
 - `POST /api/requests`
 - `PATCH /api/requests/<id>/status`

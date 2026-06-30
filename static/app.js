@@ -1,15 +1,25 @@
 const state = {
   routes: [],
+  services: [],
   requests: [],
   query: "",
+  serviceQuery: "",
+  routeFilter: "",
+  typeFilter: "",
 };
 
 const statsEl = document.getElementById("stats");
 const routeListEl = document.getElementById("routeList");
+const serviceGridEl = document.getElementById("serviceGrid");
+const serviceRowsEl = document.getElementById("serviceRows");
+const serviceTypeSummaryEl = document.getElementById("serviceTypeSummary");
 const requestRowsEl = document.getElementById("requestRows");
 const requestForm = document.getElementById("requestForm");
 const formMessage = document.getElementById("formMessage");
 const searchInput = document.getElementById("searchInput");
+const serviceSearchInput = document.getElementById("serviceSearchInput");
+const routeFilter = document.getElementById("routeFilter");
+const typeFilter = document.getElementById("typeFilter");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -38,8 +48,8 @@ async function api(path, options = {}) {
 function renderStats(stats) {
   const cards = [
     ["Requests", stats.totalRequests],
-    ["Approved / Scheduled", stats.approvedOrScheduled],
-    ["Under Review", stats.underReview],
+    ["Bus Services", stats.serviceCount],
+    ["Bus Types", Object.keys(stats.serviceTypes || {}).length],
     ["High Priority", stats.highPriority],
     ["Routes", stats.routeCount],
   ];
@@ -63,6 +73,101 @@ function renderRoutes() {
       </div>
     </article>
   `).join("");
+}
+
+function serviceTypeClass(type) {
+  const key = String(type || "").toLowerCase().replace(/[^a-z]+/g, "-");
+  return `service-${key}`;
+}
+
+function filteredServices() {
+  const query = state.serviceQuery.trim().toLowerCase();
+  return state.services.filter((service) => {
+    const text = [
+      service.serviceNo,
+      service.serviceType,
+      service.route,
+      service.origin,
+      service.destination,
+      service.departure,
+      service.gatesTime,
+      service.arrival,
+      service.platform,
+      service.notes,
+      ...(service.stops || []),
+      ...(service.facilities || []),
+    ].join(" ").toLowerCase();
+    return (!state.routeFilter || service.route === state.routeFilter)
+      && (!state.typeFilter || service.serviceType === state.typeFilter)
+      && (!query || text.includes(query));
+  });
+}
+
+function populateServiceFilters() {
+  const currentRoute = routeFilter.value;
+  const currentType = typeFilter.value;
+  const routeOptions = [...new Set(state.services.map((service) => service.route).filter(Boolean))].sort();
+  const typeOptions = [...new Set(state.services.map((service) => service.serviceType).filter(Boolean))].sort();
+
+  routeFilter.innerHTML = `<option value="">All Routes</option>${routeOptions.map((route) => `<option value="${escapeHtml(route)}">${escapeHtml(route)}</option>`).join("")}`;
+  typeFilter.innerHTML = `<option value="">All Bus Types</option>${typeOptions.map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join("")}`;
+  routeFilter.value = routeOptions.includes(currentRoute) ? currentRoute : "";
+  typeFilter.value = typeOptions.includes(currentType) ? currentType : "";
+}
+
+function renderServiceSummary() {
+  const counts = state.services.reduce((map, service) => {
+    const type = service.serviceType || "Other";
+    map.set(type, (map.get(type) || 0) + 1);
+    return map;
+  }, new Map());
+  serviceTypeSummaryEl.innerHTML = [...counts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([type, count]) => `<button type="button" class="type-chip ${serviceTypeClass(type)}" data-service-type="${escapeHtml(type)}"><strong>${escapeHtml(count)}</strong>${escapeHtml(type)}</button>`)
+    .join("");
+  serviceTypeSummaryEl.querySelectorAll("[data-service-type]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.typeFilter = button.dataset.serviceType || "";
+      typeFilter.value = state.typeFilter;
+      renderServices();
+    });
+  });
+}
+
+function renderServices() {
+  const services = filteredServices();
+  serviceGridEl.innerHTML = services.slice(0, 6).map((service) => `
+    <article class="service-card ${serviceTypeClass(service.serviceType)}">
+      <div class="service-card-head">
+        <span>${escapeHtml(service.serviceType)}</span>
+        <strong>${escapeHtml(service.serviceNo)}</strong>
+      </div>
+      <h3>${escapeHtml(service.route)}</h3>
+      <div class="time-strip">
+        <span><small>Start</small>${escapeHtml(service.departure)}</span>
+        <span><small>GATES</small>${escapeHtml(service.gatesTime)}</span>
+        <span><small>Arrive</small>${escapeHtml(service.arrival)}</span>
+      </div>
+      <p>${escapeHtml(service.notes)}</p>
+      <div class="route-meta">
+        <span class="pill">Rs. ${escapeHtml(service.fare)}</span>
+        <span class="pill">${escapeHtml(service.frequency)}</span>
+        <span class="pill">${escapeHtml(service.platform)}</span>
+      </div>
+    </article>
+  `).join("") || `<article class="service-card"><h3>No services found</h3><p>Change filters to view more APSRTC timings.</p></article>`;
+
+  serviceRowsEl.innerHTML = services.map((service) => `
+    <tr>
+      <td><strong>${escapeHtml(service.serviceNo)}</strong><br><span class="${serviceTypeClass(service.serviceType)}">${escapeHtml(service.serviceType)}</span></td>
+      <td><strong>${escapeHtml(service.route)}</strong><br>${escapeHtml(service.origin)} to ${escapeHtml(service.destination)}</td>
+      <td>${escapeHtml(service.departure)}</td>
+      <td><strong>${escapeHtml(service.gatesTime)}</strong></td>
+      <td>${escapeHtml(service.arrival)}</td>
+      <td>Rs. ${escapeHtml(service.fare)}</td>
+      <td><strong>Stops:</strong> ${escapeHtml((service.stops || []).join(" -> "))}<br><strong>Facilities:</strong> ${escapeHtml((service.facilities || []).join(", "))}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="7">No bus services found.</td></tr>`;
 }
 
 function priorityClass(priority) {
@@ -100,15 +205,20 @@ function renderRequests() {
 }
 
 async function refresh() {
-  const [statsData, routesData, requestsData] = await Promise.all([
+  const [statsData, routesData, servicesData, requestsData] = await Promise.all([
     api("/api/stats"),
     api("/api/routes"),
+    api("/api/services"),
     api("/api/requests"),
   ]);
   state.routes = routesData.routes || [];
+  state.services = servicesData.services || [];
   state.requests = requestsData.requests || [];
   renderStats(statsData.stats || {});
   renderRoutes();
+  populateServiceFilters();
+  renderServiceSummary();
+  renderServices();
   renderRequests();
 }
 
@@ -136,6 +246,21 @@ requestForm.addEventListener("submit", async (event) => {
 searchInput.addEventListener("input", () => {
   state.query = searchInput.value;
   renderRequests();
+});
+
+serviceSearchInput.addEventListener("input", () => {
+  state.serviceQuery = serviceSearchInput.value;
+  renderServices();
+});
+
+routeFilter.addEventListener("change", () => {
+  state.routeFilter = routeFilter.value;
+  renderServices();
+});
+
+typeFilter.addEventListener("change", () => {
+  state.typeFilter = typeFilter.value;
+  renderServices();
 });
 
 refresh().catch((error) => {

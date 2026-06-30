@@ -22,8 +22,9 @@
       <div class="hero-copy">
         <p class="kicker">Guntakal - Gooty - Anantapur - Tadipatri corridor</p>
         <h1>One clean portal to request, review and track APSRTC bus stop support for GATES students.</h1>
-        <p class="lead">Students, staff and transport coordinators can submit route needs, peak timings, stop direction and priority. The dashboard keeps every request visible for follow-up.</p>
+        <p class="lead">Students, staff and transport coordinators can view Palle Velugu, Express, Deluxe and Super Luxury timings, then submit route needs, peak timings, stop direction and priority.</p>
         <div class="hero-actions">
+          <a href="#services">View Bus Timings</a>
           <a href="#requestForm">Submit Request</a>
           <a class="secondary" href="#dashboard">View Dashboard</a>
         </div>
@@ -38,6 +39,38 @@
 
   <main>
     <section class="stats" id="stats"></section>
+
+    <section class="panel timetable" id="services">
+      <div class="section-head row">
+        <div>
+          <span>APSRTC Bus Details</span>
+          <h2>Palle Velugu, Express, Deluxe and Super Luxury Timings</h2>
+        </div>
+        <div class="filters">
+          <select id="routeFilter" aria-label="Filter route"><option value="">All Routes</option></select>
+          <select id="typeFilter" aria-label="Filter bus type"><option value="">All Bus Types</option></select>
+          <input id="serviceSearchInput" type="search" placeholder="Search stop, service no, route">
+        </div>
+      </div>
+      <div class="service-type-summary" id="serviceTypeSummary"></div>
+      <div class="service-grid" id="serviceGrid"></div>
+      <div class="table-wrap service-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Route</th>
+              <th>Departure</th>
+              <th>GATES Time</th>
+              <th>Arrival</th>
+              <th>Fare</th>
+              <th>Stops / Facilities</th>
+            </tr>
+          </thead>
+          <tbody id="serviceRows"></tbody>
+        </table>
+      </div>
+    </section>
 
     <section class="content-grid">
       <form class="panel request-panel" id="requestForm">

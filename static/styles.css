@@ -205,6 +205,128 @@ main {
   align-items: end;
 }
 
+.filters {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(220px, 1.4fr);
+  gap: 10px;
+  width: min(100%, 680px);
+}
+
+.timetable {
+  margin-bottom: 18px;
+}
+
+.service-type-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.type-chip {
+  gap: 8px;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.type-chip strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.service-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 16px;
+  background: #f8fafc;
+}
+
+.service-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.service-card-head span,
+td [class^="service-"] {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-weight: 900;
+}
+
+.service-palle-velugu .service-card-head span,
+.service-palle-velugu {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.service-express .service-card-head span,
+.service-express {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.service-deluxe .service-card-head span,
+.service-deluxe {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.service-super-luxury .service-card-head span,
+.service-super-luxury {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.service-card h3 {
+  margin: 14px 0 12px;
+  font-size: 20px;
+}
+
+.service-card p {
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.time-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.time-strip span {
+  display: grid;
+  gap: 3px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 9px;
+  background: #fff;
+  font-weight: 900;
+}
+
+.time-strip small {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.service-table-wrap {
+  max-height: 520px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -328,6 +450,8 @@ th {
   .hero-grid,
   .content-grid,
   .form-grid,
+  .service-grid,
+  .filters,
   .stats {
     grid-template-columns: 1fr;
   }
