@@ -1,13 +1,13 @@
-# GATES APSRTC Bus Stop Request Portal
+# GATES Student APSRTC Bus Planner
 
-Flask + MongoDB web app for APSRTC bus stop requests around GATES Institute of Technology on the Guntakal, Gooty, Anantapur and Tadipatri corridor.
+Flask + MongoDB web app for students to find APSRTC buses between GATES Institute of Technology and their native places on the Guntakal, Gooty, Anantapur and Tadipatri corridor.
 
 ## Features
 
-- Responsive frontend with route-wise APSRTC bus timings.
-- Palle Velugu, Express, Deluxe and Super Luxury service details.
+- Time-based planner for College to Native Place and Native Place to College trips.
+- Palle Velugu, Express, Deluxe and Super Luxury service details with fare.
 - GATES Institute request-stop time, departure, arrival, fare, platform, stops and facilities.
-- Request form, route snapshot, stats and searchable dashboard.
+- Missing timing / route need form, route snapshot, stats and searchable dashboard.
 - Flask REST API for routes, requests, request creation and status updates.
 - MongoDB persistence using `MONGO_URI`.
 - In-memory demo fallback when MongoDB is not configured, so the app still runs locally.
@@ -36,6 +36,8 @@ Open `http://localhost:5000`.
 - `GET /api/stats`
 - `GET /api/routes`
 - `GET /api/services`
+- `GET /api/places`
+- `GET /api/planner?nativePlace=Guntakal&direction=college_to_home&time=16:30`
 - `GET /api/requests`
 - `POST /api/requests`
 - `PATCH /api/requests/<id>/status`

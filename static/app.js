@@ -2,6 +2,7 @@ const state = {
   routes: [],
   services: [],
   requests: [],
+  places: [],
   query: "",
   serviceQuery: "",
   routeFilter: "",
@@ -15,6 +16,10 @@ const serviceRowsEl = document.getElementById("serviceRows");
 const serviceTypeSummaryEl = document.getElementById("serviceTypeSummary");
 const requestRowsEl = document.getElementById("requestRows");
 const requestForm = document.getElementById("requestForm");
+const plannerForm = document.getElementById("plannerForm");
+const nativePlace = document.getElementById("nativePlace");
+const plannerSummary = document.getElementById("plannerSummary");
+const plannerResults = document.getElementById("plannerResults");
 const formMessage = document.getElementById("formMessage");
 const searchInput = document.getElementById("searchInput");
 const serviceSearchInput = document.getElementById("serviceSearchInput");
@@ -75,9 +80,59 @@ function renderRoutes() {
   `).join("");
 }
 
+function renderPlaces() {
+  const current = nativePlace.value || "Guntakal";
+  nativePlace.innerHTML = state.places
+    .map((place) => `<option value="${escapeHtml(place)}">${escapeHtml(place)}</option>`)
+    .join("");
+  nativePlace.value = state.places.includes(current) ? current : (state.places[0] || "");
+}
+
 function serviceTypeClass(type) {
   const key = String(type || "").toLowerCase().replace(/[^a-z]+/g, "-");
   return `service-${key}`;
+}
+
+function waitLabel(minutes) {
+  if (minutes === 0) {
+    return "Now";
+  }
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return hours ? `${hours}h ${mins}m wait` : `${mins}m wait`;
+}
+
+function renderPlanner(trip) {
+  plannerSummary.innerHTML = `
+    <strong>${escapeHtml(trip.from)} to ${escapeHtml(trip.to)}</strong>
+    <span>Requested time: ${escapeHtml(trip.requestedTime)}</span>
+  `;
+
+  plannerResults.innerHTML = (trip.results || []).map((service) => `
+    <article class="planner-card ${serviceTypeClass(service.serviceType)}">
+      <div class="planner-card-head">
+        <span>${escapeHtml(service.serviceType)}</span>
+        <strong>${escapeHtml(service.serviceNo)}</strong>
+      </div>
+      <h3>${escapeHtml(service.route)}</h3>
+      <div class="planner-times">
+        <span><small>Board</small>${escapeHtml(service.boardTime)}</span>
+        <span><small>Drop</small>${escapeHtml(service.dropTime)}</span>
+        <span><small>Fare</small>Rs. ${escapeHtml(service.fare)}</span>
+        <span><small>Wait</small>${escapeHtml(waitLabel(service.waitMinutes))}</span>
+      </div>
+      <p>${escapeHtml((service.stops || []).join(" -> "))}</p>
+      <div class="route-meta">
+        <span class="pill">${escapeHtml(service.platform)}</span>
+        <span class="pill">${escapeHtml(service.frequency)}</span>
+      </div>
+    </article>
+  `).join("") || `
+    <article class="planner-card">
+      <h3>No direct bus found for this time</h3>
+      <p>Try another native place, direction, or nearby morning/evening time.</p>
+    </article>
+  `;
 }
 
 function filteredServices() {
@@ -205,22 +260,44 @@ function renderRequests() {
 }
 
 async function refresh() {
-  const [statsData, routesData, servicesData, requestsData] = await Promise.all([
+  const [statsData, routesData, servicesData, placesData, requestsData] = await Promise.all([
     api("/api/stats"),
     api("/api/routes"),
     api("/api/services"),
+    api("/api/places"),
     api("/api/requests"),
   ]);
   state.routes = routesData.routes || [];
   state.services = servicesData.services || [];
+  state.places = placesData.places || [];
   state.requests = requestsData.requests || [];
   renderStats(statsData.stats || {});
   renderRoutes();
+  renderPlaces();
   populateServiceFilters();
   renderServiceSummary();
   renderServices();
   renderRequests();
+  await submitPlanner();
 }
+
+async function submitPlanner() {
+  const params = new URLSearchParams(new FormData(plannerForm));
+  plannerSummary.innerHTML = "<strong>Finding buses...</strong>";
+  plannerResults.innerHTML = "";
+  const data = await api(`/api/planner?${params.toString()}`);
+  renderPlanner(data.trip || {});
+}
+
+plannerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await submitPlanner();
+  } catch (error) {
+    plannerSummary.innerHTML = `<strong>${escapeHtml(error.message)}</strong>`;
+    plannerResults.innerHTML = "";
+  }
+});
 
 requestForm.addEventListener("submit", async (event) => {
   event.preventDefault();

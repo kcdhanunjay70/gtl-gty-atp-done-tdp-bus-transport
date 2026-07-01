@@ -266,6 +266,28 @@ DEFAULT_REQUESTS = [
     },
 ]
 
+COLLEGE_STOP = "GATES Institute of Technology"
+
+PLACE_ALIASES = {
+    "gates institute of technology": "GATES Institute of Technology",
+    "gates institute": "GATES Institute of Technology",
+    "gates": "GATES Institute of Technology",
+    "college": "GATES Institute of Technology",
+    "guntakal": "Guntakal",
+    "guntakal bus stand": "Guntakal",
+    "gooty": "Gooty",
+    "gooty bus stand": "Gooty",
+    "anantapur": "Anantapur",
+    "anantapur rtc bus stand": "Anantapur",
+    "tadipatri": "Tadipatri",
+    "tadipatri bus stand": "Tadipatri",
+    "dhone": "Dhone",
+    "dhone bus stand": "Dhone",
+    "yadiki": "Yadiki",
+    "pamidi": "Pamidi",
+    "kasapuram": "Kasapuram",
+}
+
 
 def utc_now():
     return datetime.now(timezone.utc)
@@ -343,6 +365,44 @@ class TransportStore:
         if self.mode == "mongodb":
             return [serialize_document(item) for item in self.services.find({}).sort([("route", 1), ("departure", 1)])]
         return [serialize_document(item) for item in sorted(self.memory_services, key=lambda item: (item["route"], item["departure"]))]
+
+    def list_places(self):
+        places = {COLLEGE_STOP}
+        for service in self.list_services():
+            places.update(stop_order(service))
+            places.add(normalize_stop(service.get("origin")))
+            places.add(normalize_stop(service.get("destination")))
+        return sorted(place for place in places if place and place != COLLEGE_STOP)
+
+    def plan_trip(self, payload):
+        native_place = normalize_place(payload.get("nativePlace"))
+        direction = clean(payload.get("direction"), 40) or "college_to_home"
+        requested_time = clean(payload.get("time"), 20)
+        requested_minutes = minutes_from_time(requested_time)
+        if not native_place:
+            raise ValueError("Native place is required")
+        if direction not in {"college_to_home", "home_to_college"}:
+            raise ValueError("Direction must be college_to_home or home_to_college")
+
+        if direction == "college_to_home":
+            source, destination = COLLEGE_STOP, native_place
+        else:
+            source, destination = native_place, COLLEGE_STOP
+
+        results = []
+        for service in self.list_services():
+            result = build_planner_result(service, source, destination, requested_minutes)
+            if result:
+                results.append(result)
+
+        return {
+            "nativePlace": native_place,
+            "direction": direction,
+            "requestedTime": time_from_minutes(requested_minutes),
+            "from": source,
+            "to": destination,
+            "results": sorted(results, key=lambda item: (item["waitMinutes"], item["boardTime"]))[:8],
+        }
 
     def service_summary(self):
         services = self.list_services()
@@ -436,6 +496,101 @@ def digits(value):
     return "".join(char for char in str(value or "") if char.isdigit())
 
 
+def minutes_from_time(value):
+    try:
+        hour, minute = str(value or "").split(":")[:2]
+        return int(hour) * 60 + int(minute)
+    except (TypeError, ValueError):
+        raise ValueError("Time must be in HH:MM format")
+
+
+def time_from_minutes(value):
+    value = value % (24 * 60)
+    return f"{value // 60:02d}:{value % 60:02d}"
+
+
+def normalize_place(value):
+    text = clean(value, 120).lower()
+    if not text:
+        return ""
+    if text in PLACE_ALIASES:
+        return PLACE_ALIASES[text]
+    for key, place in PLACE_ALIASES.items():
+        if key in text:
+            return place
+    return clean(value, 120)
+
+
+def normalize_stop(value):
+    text = str(value or "").lower()
+    if "gates" in text or "college" in text:
+        return COLLEGE_STOP
+    for key, place in PLACE_ALIASES.items():
+        if key in text:
+            return place
+    return clean(value, 120)
+
+
+def stop_order(service):
+    stops = [normalize_stop(stop) for stop in service.get("stops", [])]
+    compact = []
+    for stop in stops:
+        if stop and stop not in compact:
+            compact.append(stop)
+    return compact
+
+
+def stop_time_for(service, stop):
+    stop = normalize_place(stop)
+    origin = normalize_stop(service.get("origin"))
+    destination = normalize_stop(service.get("destination"))
+    if stop == COLLEGE_STOP:
+        return service.get("gatesTime")
+    if stop == origin:
+        return service.get("departure")
+    if stop == destination:
+        return service.get("arrival")
+    return ""
+
+
+def build_planner_result(service, source, destination, requested_minutes):
+    source_time = stop_time_for(service, source)
+    destination_time = stop_time_for(service, destination)
+    if not source_time:
+        return None
+
+    source_minutes = minutes_from_time(source_time)
+    wait_minutes = (source_minutes - requested_minutes) % (24 * 60)
+    if wait_minutes > 12 * 60:
+        return None
+
+    stops = stop_order(service)
+    try:
+        source_index = stops.index(source)
+        destination_index = stops.index(destination)
+    except ValueError:
+        return None
+    if source_index >= destination_index:
+        return None
+
+    return {
+        "serviceNo": service.get("serviceNo"),
+        "serviceType": service.get("serviceType"),
+        "route": service.get("route"),
+        "from": source,
+        "to": destination,
+        "boardTime": source_time,
+        "dropTime": destination_time or "Route stop",
+        "waitMinutes": wait_minutes,
+        "fare": service.get("fare"),
+        "platform": service.get("platform"),
+        "frequency": service.get("frequency"),
+        "stops": stops[source_index : destination_index + 1],
+        "facilities": service.get("facilities", []),
+        "notes": service.get("notes"),
+    }
+
+
 def validate_request(document):
     required = ["studentName", "phone", "route", "busStop", "direction", "timing", "reason"]
     missing = [field for field in required if not document.get(field)]
@@ -471,6 +626,18 @@ def create_app():
     @app.get("/api/services")
     def services():
         return jsonify({"success": True, "services": store.list_services(), "serviceTypes": store.service_summary()})
+
+    @app.get("/api/places")
+    def places():
+        return jsonify({"success": True, "places": store.list_places()})
+
+    @app.get("/api/planner")
+    def planner():
+        try:
+            trip = store.plan_trip(request.args)
+            return jsonify({"success": True, "trip": trip})
+        except ValueError as exc:
+            return jsonify({"success": False, "message": str(exc)}), 400
 
     @app.get("/api/requests")
     def requests_list():

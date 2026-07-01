@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GATES APSRTC Bus Stop Request Portal</title>
+  <title>GATES Student Bus Planner</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
@@ -13,26 +13,26 @@
         <span class="brand-mark">GT</span>
         <div>
           <strong>GATES Institute of Technology</strong>
-          <small>APSRTC Bus Stop Request Project</small>
+          <small>Student APSRTC Bus Planner</small>
         </div>
       </div>
-      <a class="nav-action" href="#requestForm">Request Bus Stop</a>
+      <a class="nav-action" href="#planner">Find Bus</a>
     </nav>
     <section class="hero-grid">
       <div class="hero-copy">
         <p class="kicker">Guntakal - Gooty - Anantapur - Tadipatri corridor</p>
-        <h1>One clean portal to request, review and track APSRTC bus stop support for GATES students.</h1>
-        <p class="lead">Students, staff and transport coordinators can view Palle Velugu, Express, Deluxe and Super Luxury timings, then submit route needs, peak timings, stop direction and priority.</p>
+        <h1>Enter your time and find the next bus between GATES college and your native place.</h1>
+        <p class="lead">Check Palle Velugu, Deluxe, Super Luxury and Express buses with route path, boarding time, drop time and ticket fare for morning college trips and evening home trips.</p>
         <div class="hero-actions">
-          <a href="#services">View Bus Timings</a>
-          <a href="#requestForm">Submit Request</a>
+          <a href="#planner">Plan My Trip</a>
+          <a href="#services">View All Timings</a>
           <a class="secondary" href="#dashboard">View Dashboard</a>
         </div>
       </div>
       <div class="route-card">
-        <span>Primary Stop</span>
-        <strong>GATES Institute of Technology Main Gate</strong>
-        <p>Requested halt point for safer boarding and drop-off on the GTL - GTY - ATP route.</p>
+        <span>Student Travel Helper</span>
+        <strong>College to Native, Native to College</strong>
+        <p>Choose place and time to see which bus is useful at that exact moment.</p>
       </div>
     </section>
   </header>
@@ -40,11 +40,32 @@
   <main>
     <section class="stats" id="stats"></section>
 
+    <section class="panel planner-panel" id="planner">
+      <div class="section-head row">
+        <div>
+          <span>Time Based Planner</span>
+          <h2>Find Bus for Student Travel</h2>
+        </div>
+        <p class="planner-hint">College leave time or morning start time enter cheyyandi.</p>
+      </div>
+      <form class="planner-form" id="plannerForm">
+        <label>Native Place<select name="nativePlace" id="nativePlace" required></select></label>
+        <label>Direction<select name="direction" required>
+          <option value="college_to_home">College to Native Place</option>
+          <option value="home_to_college">Native Place to College</option>
+        </select></label>
+        <label>Time<input name="time" type="time" required value="16:30"></label>
+        <button type="submit">Find Bus</button>
+      </form>
+      <div class="planner-summary" id="plannerSummary"></div>
+      <div class="planner-results" id="plannerResults"></div>
+    </section>
+
     <section class="panel timetable" id="services">
       <div class="section-head row">
         <div>
           <span>APSRTC Bus Details</span>
-          <h2>Palle Velugu, Express, Deluxe and Super Luxury Timings</h2>
+          <h2>All Palle Velugu, Express, Deluxe and Super Luxury Timings</h2>
         </div>
         <div class="filters">
           <select id="routeFilter" aria-label="Filter route"><option value="">All Routes</option></select>
@@ -76,20 +97,20 @@
       <form class="panel request-panel" id="requestForm">
         <div class="section-head">
           <span>New Request</span>
-          <h2>APSRTC Bus Stop Request</h2>
+          <h2>Report Missing Bus Timing</h2>
         </div>
         <div class="form-grid">
           <label>Student / Staff Name<input name="studentName" required placeholder="Enter full name"></label>
           <label>Role<select name="role"><option>Student</option><option>Staff</option><option>Parent</option><option>College Admin</option></select></label>
           <label>Phone Number<input name="phone" required maxlength="10" placeholder="10 digit mobile"></label>
           <label>Route Needed<input name="route" required placeholder="Guntakal - GATES - Gooty"></label>
-          <label>Requested Bus Stop<input name="busStop" required value="GATES Institute of Technology Main Gate"></label>
+          <label>Boarding / Drop Point<input name="busStop" required value="GATES Institute of Technology Main Gate"></label>
           <label>Direction<select name="direction"><option>Both directions</option><option>Guntakal to GATES</option><option>Gooty to GATES</option><option>Anantapur to GATES</option><option>Tadipatri to GATES</option></select></label>
           <label>Preferred Timing<input name="timing" required placeholder="07:30 AM / 04:40 PM"></label>
           <label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label>
         </div>
-        <label>Reason<textarea name="reason" required rows="4" placeholder="Explain student count, safety issue, timing need, or route gap"></textarea></label>
-        <button type="submit">Submit Bus Stop Request</button>
+        <label>Reason<textarea name="reason" required rows="4" placeholder="Explain student count, required time, native place, or route gap"></textarea></label>
+        <button type="submit">Submit Route Need</button>
         <p class="form-message" id="formMessage"></p>
       </form>
 
@@ -106,7 +127,7 @@
       <div class="section-head row">
         <div>
           <span>Live Tracking</span>
-          <h2>Bus Stop Requests Dashboard</h2>
+          <h2>Student Route Needs Dashboard</h2>
         </div>
         <input id="searchInput" type="search" placeholder="Search route, stop, status, priority">
       </div>
