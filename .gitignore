@@ -10,3 +10,37 @@ instance/
 *.log
 .DS_Store
 Thumbs.db
+
+# Privacy and local-only files
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+htmlcov/
+.vscode/
+.idea/
+
+# Privacy and local-only files
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+htmlcov/
+.vscode/
+.idea/
